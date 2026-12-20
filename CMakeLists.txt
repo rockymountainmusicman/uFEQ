@@ -31,6 +31,7 @@ target_sources(uFEQ PRIVATE
     Source/PluginProcessor.h
     Source/PluginEditor.cpp
     Source/PluginEditor.h
+    Source/UserPresets.h
     Source/Look.h
     Source/dsp/UfeqDsp.h)
 
