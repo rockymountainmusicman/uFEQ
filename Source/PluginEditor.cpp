@@ -2,7 +2,7 @@
 
 namespace
 {
-    const juce::Colour blue { 0xff4aa3ff }, sideCol { 0xffffa94a };
+    const juce::Colour blue { 0xff4aa3ff }, sideCol { 0xffffa94a }, toneCol { 0xff7fd18b };
     constexpr double fMin = 10.0, fMax = 22000.0;
 }
 
@@ -120,11 +120,15 @@ void UfeqCurve::paint (juce::Graphics& g)
     for (int b = 0; b < ufeq::kNumBands; ++b) { bands[b] = proc.readBand (b); des[b] = ufeq::design (bands[b], fs); }
 
     const int W = juce::jmax (2, getWidth());
-    juce::Path sumMain, sumSide;
+    const auto toneSet = proc.readTone();
+    const bool toneOn = ! (toneSet == baxandall::Settings {});
+    const auto toneDes = baxandall::design (toneSet, fs);
+    juce::Path sumMain, sumSide, toneCurve;
     for (int x = 0; x < W; x += 2)
     {
         const double f = fOf ((float) x);
-        double m = 0.0, s = 0.0;
+        const double t = toneOn ? baxandall::responseDb (toneDes, fs, f) : 0.0;
+        double m = t, s = t;
         for (int b = 0; b < ufeq::kNumBands; ++b)
         {
             if (des[b].n == 0) continue;
@@ -134,9 +138,11 @@ void UfeqCurve::paint (juce::Graphics& g)
             else { m += d; s += d; }
         }
         const float ym = yOf (juce::jlimit (-kRange * 1.5, kRange * 1.5, m)), ys = yOf (juce::jlimit (-kRange * 1.5, kRange * 1.5, s));
+        if (x == 0) toneCurve.startNewSubPath ((float) x, yOf (t)); else toneCurve.lineTo ((float) x, yOf (t));
         if (x == 0) { sumMain.startNewSubPath ((float) x, ym); sumSide.startNewSubPath ((float) x, ys); }
         else { sumMain.lineTo ((float) x, ym); sumSide.lineTo ((float) x, ys); }
     }
+    if (toneOn) { g.setColour (toneCol.withAlpha (0.55f)); g.strokePath (toneCurve, juce::PathStrokeType (1.2f)); }
     // the selected band's own curve
     if (des[selected].n > 0)
     {
@@ -174,7 +180,7 @@ void UfeqCurve::paint (juce::Graphics& g)
     }
     g.setColour (juce::Colours::grey);
     g.setFont (juce::FontOptions (10.5f));
-    g.drawText ("Double-click: new band / band off   Drag: freq + gain (Shift fine)   Wheel: width   Blue = stereo / mid / L / R, orange = side",
+    g.drawText ("Double-click: new band / band off   Drag: freq + gain (Shift fine)   Wheel: width   Blue = stereo / mid / L / R, orange = side, green = Baxandall",
                 getLocalBounds().reduced (8, 4).removeFromTop (14), juce::Justification::centredRight);
 }
 
@@ -213,6 +219,47 @@ UfeqEditor::UfeqEditor (UfeqProcessor& p)
     setupKnob (output, "OUTPUT");
     output.att = std::make_unique<SA> (processor.apvts, "output", output.s);
 
+    toneBtn.setTooltip ("Three wide, gentle tone knobs after the 32 bands: a small turn only touches the ends, a bigger one reaches further in.");
+    toneAtt = std::make_unique<BA> (processor.apvts, "baxon", toneBtn);
+    content.addAndMakeVisible (toneBtn);
+    setupKnob (bass, "BASS");
+    setupKnob (middle, "MIDDLE");
+    setupKnob (treble, "TREBLE");
+    bass.att   = std::make_unique<SA> (processor.apvts, "baxbass", bass.s);
+    middle.att = std::make_unique<SA> (processor.apvts, "baxmid", middle.s);
+    treble.att = std::make_unique<SA> (processor.apvts, "baxtreble", treble.s);
+    for (Knob* k : { &bass, &middle, &treble })
+    {
+        k->s.setTextValueSuffix (" dB");
+        k->s.setColour (juce::Slider::thumbColourId, toneCol);
+        // turning a knob switches the section on, so it never seems dead
+        k->s.onDragStart = [this] { if (! toneBtn.getToggleState()) toneBtn.setToggleState (true, juce::sendNotificationSync); };
+    }
+
+    masterL.setText ("MASTER", juce::dontSendNotification);
+    masterL.setFont (juce::FontOptions (11.0f, juce::Font::bold));
+    masterL.setColour (juce::Label::textColourId, juce::Colours::lightgrey);
+    content.addAndMakeVisible (masterL);
+    noteL.setFont (juce::FontOptions (12.0f));
+    noteL.setColour (juce::Label::textColourId, juce::Colours::lightgrey);
+    noteL.setMinimumHorizontalScale (0.9f);
+    content.addAndMakeVisible (noteL);
+    for (int i = 0; i < UfeqProcessor::kNumMasters; ++i)
+    {
+        auto& b = masterBtn[i];
+        b.setButtonText (juce::String::charToString ((juce::juce_wchar) ('A' + i)));
+        b.setTooltip (processor.getPresetName (UfeqProcessor::masterPreset (i)) + ", at matched loudness. It replaces the settings on screen; "
+                      "press the lit button again to go back to the ones you had.");
+        b.setColour (juce::TextButton::buttonOnColourId, blue.darker (0.6f));
+        b.onClick = [this, i]
+        {
+            processor.toggleMaster (i);
+            presets->showFactory (processor.getCurrentPreset());
+            syncPresets();
+        };
+        content.addAndMakeVisible (b);
+    }
+
     {
         juce::StringArray factory;
         for (int i = 0; i < processor.getNumPresets(); ++i) factory.add (processor.getPresetName (i));
@@ -224,6 +271,7 @@ UfeqEditor::UfeqEditor (UfeqProcessor& p)
     int first = 0;
     for (int b = 0; b < ufeq::kNumBands; ++b) if (processor.readBand (b).on) { first = b; break; }
     selectBand (first);
+    syncPresets();
 
     addAndMakeVisible (content);
     setResizable (true, true);
@@ -279,7 +327,20 @@ void UfeqEditor::syncEnables()
     slopeBox.setEnabled (ufeq::hasSlope (b.type));
 }
 
-void UfeqEditor::paint (juce::Graphics& g) { g.fillAll (juce::Colour (0xff10141b)); }
+void UfeqEditor::syncPresets()
+{
+    for (int i = 0; i < UfeqProcessor::kNumMasters; ++i)
+        masterBtn[i].setToggleState (processor.getCurrentPreset() == UfeqProcessor::masterPreset (i), juce::dontSendNotification);
+    noteL.setText (processor.getPresetNote(), juce::dontSendNotification);
+}
+
+void UfeqEditor::paint (juce::Graphics& g)
+{
+    g.fillAll (juce::Colour (0xff10141b));
+    g.addTransform (juce::AffineTransform::scale ((float) getWidth() / (float) baseW));
+    g.setColour (juce::Colour (0xff171d26));
+    g.fillRoundedRectangle (tonePanel.toFloat(), 6.0f);
+}
 
 void UfeqEditor::resized()
 {
@@ -290,14 +351,19 @@ void UfeqEditor::resized()
     auto r = juce::Rectangle<int> (0, 0, baseW, baseH).reduced (18, 12);
     auto top = r.removeFromTop (30);
     presets->setBounds (top.removeFromRight (340).withSizeKeepingCentre (340, 28));
+    masterL.setBounds (top.removeFromLeft (58));
+    for (auto& b : masterBtn) { b.setBounds (top.removeFromLeft (28).withSizeKeepingCentre (28, 24)); top.removeFromLeft (3); }
+    top.removeFromLeft (8);
+    top.removeFromRight (8);
+    noteL.setBounds (top);
     r.removeFromTop (8);
     curve.setBounds (r.removeFromTop (330));
     r.removeFromTop (12);
 
-    auto left = r.removeFromLeft (300);
+    auto left = r.removeFromLeft (258);
     auto row = left.removeFromTop (30);
     prevBtn.setBounds (row.removeFromLeft (30)); row.removeFromLeft (4);
-    bandBox.setBounds (row.removeFromLeft (120)); row.removeFromLeft (4);
+    bandBox.setBounds (row.removeFromLeft (110)); row.removeFromLeft (4);
     nextBtn.setBounds (row.removeFromLeft (30)); row.removeFromLeft (10);
     onBtn.setBounds (row);
     left.removeFromTop (10);
@@ -308,7 +374,20 @@ void UfeqEditor::resized()
         pr.second->setBounds (rr);
         left.removeFromTop (6);
     }
-    r.removeFromLeft (20);
+    r.removeFromLeft (14);
+    tonePanel = r.removeFromRight (290);
+    r.removeFromRight (12);
+    {
+        auto p = tonePanel.reduced (8, 4);
+        toneBtn.setBounds (p.removeFromTop (22).removeFromLeft (120));
+        const int tw = p.getWidth() / 3;
+        for (Knob* k : { &bass, &middle, &treble })
+        {
+            auto c = p.removeFromLeft (tw);
+            k->l.setBounds (c.removeFromTop (16));
+            k->s.setBounds (c);
+        }
+    }
     const int cw = r.getWidth() / 4;
     for (Knob* k : { &freq, &gain, &q, &output })
     {

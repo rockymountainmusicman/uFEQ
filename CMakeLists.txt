@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(uFEQ VERSION 0.2.0 LANGUAGES C CXX)
+project(uFEQ VERSION 0.3.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -48,7 +48,9 @@ target_sources(uFEQ PRIVATE
     Source/PluginEditor.h
     Source/UserPresets.h
     Source/Look.h
-    Source/dsp/UfeqDsp.h)
+    Source/dsp/UfeqDsp.h
+    Source/dsp/Baxandall.h
+    Source/dsp/FactoryPresets.h)
 
 target_compile_definitions(uFEQ PUBLIC
     JUCE_WEB_BROWSER=0

@@ -6,7 +6,7 @@
 
 // The curve: the summed response (stereo / mid / left / right bands in one colour, side bands in another), each band's own
 // curve faintly, and a point per band. Drag a point (frequency and gain), wheel = width, double-click empty space = a new
-// band there, double-click a point = switch it off. Shift-drag for fine moves.
+// band there, double-click a point = switch it off. Shift-drag for fine moves. The Baxandall section is in the sum and has its own faint curve.
 class UfeqCurve : public juce::Component
 {
 public:
@@ -52,9 +52,10 @@ private:
     using BA = juce::AudioProcessorValueTreeState::ButtonAttachment;
     struct Knob { juce::Slider s; juce::Label l; std::unique_ptr<SA> att; };
 
-    void timerCallback() override { curve.repaint(); syncEnables(); }
+    void timerCallback() override { curve.repaint(); syncEnables(); syncPresets(); }
     void selectBand (int band);
     void syncEnables();
+    void syncPresets();
     void setupKnob (Knob&, const juce::String& title);
 
     PedalLookAndFeel look { juce::Colour (0xff4aa3ff) };   // must stay the first member
@@ -71,6 +72,12 @@ private:
     std::unique_ptr<BA> onAtt;
     juce::TextButton prevBtn { "<" }, nextBtn { ">" };
     Knob freq, gain, q, output;
+    Knob bass, middle, treble;                 // the Baxandall section
+    juce::ToggleButton toneBtn { "Baxandall" };
+    std::unique_ptr<BA> toneAtt;
+    juce::Rectangle<int> tonePanel;
+    juce::Label masterL, noteL;                // why the current preset does what it does
+    juce::TextButton masterBtn[UfeqProcessor::kNumMasters];
     juce::Label typeL, chanL, slopeL;
     int band = 0;
 

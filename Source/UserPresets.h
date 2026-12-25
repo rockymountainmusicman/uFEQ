@@ -113,6 +113,16 @@ public:
         delBtn.setEnabled (currentUserIndex() >= 0);
     }
 
+    // For a plugin that calls up a factory preset with a control of its own: shows its name here (-1: no preset).
+    void showFactory (int index)
+    {
+        currentName = juce::isPositiveAndBelow (index, factoryNames.size()) ? factoryNames[index] : juce::String();
+        currentIsUser = false;
+        if (currentName.isEmpty()) box.setSelectedId (0, juce::dontSendNotification);
+        else box.setText (currentName, juce::dontSendNotification);
+        delBtn.setEnabled (false);
+    }
+
     void resized() override
     {
         auto r = getLocalBounds();

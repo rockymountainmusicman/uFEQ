@@ -4,7 +4,14 @@ It was called uFEQ until December 2026. Its files, its presets folder and this r
 
 32-band parametric EQ with stereo, mid and side, bell, shelf, notch, high pass and low pass bands. An Umberfield plugin, built as a VST3 and a standalone app with JUCE 8.
 
+## Baxandall section
+Three wide tone knobs after the 32 bands: **Bass**, **Middle** and **Treble**, up to 12 dB each way, with a switch. The bass and treble
+follow Peter Baxandall's feedback tone control: gentle slopes, and boost and cut that mirror each other. The section is off until
+it is used, so older sessions sound the same.
+
 ## Presets
+The factory presets are starting points by instrument, and the line at the top says why each one does what it does. **A**, **B**, **C** and
+**D** compare four gentle master EQs at matched loudness; pressing the lit button again brings back the settings from before.
 The bar at the top of the window lists the factory presets and **Your presets**. **<** and **>** step through them. **Save** asks for
 a name and stores all the current settings in `Documents / Umberfield Presets / uFEQ` (a small `.ufxpreset` file, safe to copy to another
 computer); **Delete** moves one of your presets to the trash, and **Open the presets folder** shows them. The same presets appear in
