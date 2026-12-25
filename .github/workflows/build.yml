@@ -55,7 +55,7 @@ jobs:
 
       - name: Linux package
         if: runner.os == 'Linux'
-        run: bash installer/linux/make-tar.sh build/uFEQ_artefacts/Release uFEQ
+        run: bash installer/linux/make-tar.sh build/uFEQ_artefacts/Release TheScalpel
 
       - name: Windows installer
         if: runner.os == 'Windows'
@@ -70,12 +70,12 @@ jobs:
           $version = (Select-String -Path CMakeLists.txt -Pattern '^project\(uFEQ VERSION ([0-9.]+)').Matches[0].Groups[1].Value
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyVersion=$version" installer\uFEQ.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Copy-Item installer/Output/uFEQ-Setup.exe dist/
+          Copy-Item installer/Output/TheScalpel-Setup.exe dist/
 
       - uses: actions/upload-artifact@v6
         with:
-          name: uFEQ-${{ matrix.name }}
+          name: TheScalpel-${{ matrix.name }}
           path: |
-            dist/uFEQ-Setup.exe
+            dist/TheScalpel-Setup.exe
             dist/VST3
-            dist/uFEQ-Linux.tar.gz
+            dist/TheScalpel-Linux.tar.gz

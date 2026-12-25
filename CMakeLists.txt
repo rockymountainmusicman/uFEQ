@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(uFEQ VERSION 0.1.0 LANGUAGES C CXX)
+project(uFEQ VERSION 0.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -19,10 +19,12 @@ juce_add_plugin(uFEQ
     PLUGIN_MANUFACTURER_CODE uFx1
     PLUGIN_CODE Ufeq
     FORMATS VST3 Standalone AU
+    # What hosts show. The file, the codes and the bundle ID keep the old name, so older sessions still find the plugin.
+    PLUGIN_NAME "The Scalpel"
     PRODUCT_NAME "uFEQ"
     BUNDLE_ID com.ufxaudio.ufeq
     MICROPHONE_PERMISSION_ENABLED TRUE
-    MICROPHONE_PERMISSION_TEXT "uFEQ needs your audio input to process it."
+    MICROPHONE_PERMISSION_TEXT "The Scalpel needs your audio input to process it."
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE
