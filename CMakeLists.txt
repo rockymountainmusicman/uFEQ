@@ -14,14 +14,21 @@ FetchContent_Declare(
     GIT_SHALLOW ON)
 FetchContent_MakeAvailable(JUCE)
 
+# File names: Windows and the Mac keep the old one, so updates replace the old plugin and sessions find it by its file.
+# Linux had no earlier users, so its files have the new name. The codes and the bundle ID are the same on every system.
+set(FILE_NAME "uFEQ")
+if(UNIX AND NOT APPLE)
+    set(FILE_NAME "The Scalpel")
+endif()
+
 juce_add_plugin(uFEQ
     COMPANY_NAME "Umberfield Audio"
     PLUGIN_MANUFACTURER_CODE uFx1
     PLUGIN_CODE Ufeq
     FORMATS VST3 Standalone AU
-    # What hosts show. The file, the codes and the bundle ID keep the old name, so older sessions still find the plugin.
+    # What hosts show. The codes and the bundle ID keep the old name, so older sessions still find the plugin.
     PLUGIN_NAME "The Scalpel"
-    PRODUCT_NAME "uFEQ"
+    PRODUCT_NAME "${FILE_NAME}"
     BUNDLE_ID com.ufxaudio.ufeq
     MICROPHONE_PERMISSION_ENABLED TRUE
     MICROPHONE_PERMISSION_TEXT "The Scalpel needs your audio input to process it."
