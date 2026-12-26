@@ -86,7 +86,7 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "The installer ended with $($p.ExitCode)" }
           $app = "$env:ProgramFiles\Umberfield Audio\uFEQ\uFEQ.exe"
           foreach ($f in $app, "$vst3\Umberfield Audio\uFEQ.vst3\Contents\x86_64-win\uFEQ.vst3", "$menu\Umberfield Audio\TheNoseHare.lnk") { if (-not (Test-Path $f)) { throw "Missing: $f" } }
-          foreach ($f in "$vst3\Umberfield Audio\uFEQ.vst3", "$menu\Umberfield Audio\uFEQ.lnk", $was[0], $was[1]) { if (Test-Path $f) { throw "Still there: $f" } }
+          foreach ($f in "$vst3\Umberfield Audio\uFEQ.vst3\old.txt", "$menu\Umberfield Audio\uFEQ.lnk", $was[0], $was[1]) { if (Test-Path $f) { throw "Still there: $f" } }
           $run = Start-Process $app -PassThru; Start-Sleep 8
           if ($run.HasExited) { throw "The app closed by itself with $($run.ExitCode)" }
           Stop-Process $run
