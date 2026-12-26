@@ -2,6 +2,7 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "dsp/UfeqDsp.h"
+#include "bookends/Bookends.h"
 
 // uFEQ: 32-band fine-tune parametric EQ, every band with its own type, width and channel (stereo / mid / side / left / right).
 class UfeqProcessor : public juce::AudioProcessor
@@ -33,6 +34,7 @@ public:
     void setStateInformation (const void*, int) override;
 
     juce::AudioProcessorValueTreeState apvts;
+    umberfield::Bookends bookends { *this, apvts };   // the pedal's booster and Fetzer Valve, around the whole plugin
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
 
     static juce::String pid (int band, const char* what) { return "b" + juce::String (band + 1) + what; }   // "b7freq"

@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "bookends/BookendsStrip.h"
 
 using APF = juce::AudioParameterFloat;
 
@@ -39,7 +40,7 @@ UfeqProcessor::UfeqProcessor()
     : AudioProcessor (BusesProperties()
                           .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      apvts (*this, nullptr, "STATE", createLayout())
+      apvts (*this, nullptr, "STATE", umberfield::Bookends::with (createLayout()))
 {
 }
 
@@ -65,6 +66,7 @@ ufeq::Band UfeqProcessor::readBand (int i) const
 
 void UfeqProcessor::prepareToPlay (double sampleRate, int)
 {
+    bookends.prepare (sampleRate);
     sr = sampleRate;
     eq.prepare (sampleRate);
     for (int i = 0; i < ufeq::kNumBands; ++i) eq.setBand (i, readBand (i));
@@ -76,6 +78,7 @@ void UfeqProcessor::prepareToPlay (double sampleRate, int)
 
 void UfeqProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
+    const auto bookended = bookends.around (buffer);
     juce::ScopedNoDenormals noDenormals;
     const int n = buffer.getNumSamples(), nch = buffer.getNumChannels();
     if (n == 0 || nch == 0) return;
@@ -133,7 +136,7 @@ void UfeqProcessor::applyPreset (int index)
 {
     const auto& t = presetTable();
     if (! juce::isPositiveAndBelow (index, (int) t.size())) return;
-    for (auto* prm : getParameters())
+    for (auto* prm : umberfield::Bookends::others (getParameters()))
         if (auto* p = dynamic_cast<juce::RangedAudioParameter*> (prm))
             if (p->paramID != "output") p->setValueNotifyingHost (p->getDefaultValue());
     auto set = [this] (const juce::String& id, float v) { if (auto* p = apvts.getParameter (id)) p->setValueNotifyingHost (p->convertTo0to1 (v)); };
@@ -149,7 +152,7 @@ void UfeqProcessor::applyPreset (int index)
     }
 }
 
-juce::AudioProcessorEditor* UfeqProcessor::createEditor() { return new UfeqEditor (*this); }
+juce::AudioProcessorEditor* UfeqProcessor::createEditor() { return umberfield::withBookends (new UfeqEditor (*this), apvts); }
 
 void UfeqProcessor::getStateInformation (juce::MemoryBlock& dest)
 {
@@ -158,6 +161,7 @@ void UfeqProcessor::getStateInformation (juce::MemoryBlock& dest)
 
 void UfeqProcessor::setStateInformation (const void* data, int size)
 {
+    bookends.off();   // songs from before Bookends open without it
     if (auto xml = getXmlFromBinary (data, size))
         if (xml->hasTagName (apvts.state.getType()))
             apvts.replaceState (juce::ValueTree::fromXml (*xml));
