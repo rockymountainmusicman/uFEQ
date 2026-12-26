@@ -1,13 +1,14 @@
-; The Scalpel (was uFEQ) by Umberfield Audio: the Windows installer (Inno Setup 6), made by .github/workflows/build.yml. All Umberfield Audio installers work alike:
+; LevelTheField (was uFEQ, then The Scalpel) by Umberfield Audio: the Windows installer (Inno Setup 6), made by .github/workflows/build.yml. All Umberfield Audio installers work alike:
 ;   VST3 plugin   C:\Program Files\Common Files\VST3\Umberfield Audio
 ;   app           C:\Program Files\Umberfield Audio\uFEQ, with a Desktop shortcut you can untick
 ; Versions from before the Umberfield Audio folder are removed first, so no plugin is there twice. Presets and settings are kept.
 #ifndef MyVersion
   #define MyVersion "0.1.0"
 #endif
-#define MyApp "The Scalpel"
-; its name until December 2026. The files keep it, so older sessions find the plugin.
+#define MyApp "LevelTheField"
+; its names until December 2026. The files keep the first one, so older sessions find the plugin.
 #define MyOldApp "uFEQ"
+#define MyOldApp2 "The Scalpel"
 #define MyVst3 "uFEQ.vst3"
 #define MyExe "uFEQ.exe"
 
@@ -22,7 +23,7 @@ UsePreviousAppDir=no
 DisableProgramGroupPage=yes
 SourceDir=..
 OutputDir=installer\Output
-OutputBaseFilename=TheScalpel-Setup
+OutputBaseFilename=LevelTheField-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -51,6 +52,8 @@ Type: filesandordirs; Name: "{commoncf64}\VST3\uFx Audio\{#MyVst3}"
 Type: files; Name: "{commonprograms}\uFx Audio\{#MyOldApp}.lnk"
 Type: files; Name: "{commonprograms}\Umberfield Audio\{#MyOldApp}.lnk"
 Type: files; Name: "{autodesktop}\{#MyOldApp}.lnk"
+Type: files; Name: "{commonprograms}\Umberfield Audio\{#MyOldApp2}.lnk"
+Type: files; Name: "{autodesktop}\{#MyOldApp2}.lnk"
 Type: dirifempty; Name: "{commoncf64}\VST3\uFx Audio"
 Type: dirifempty; Name: "{commonprograms}\uFx Audio"
 Type: filesandordirs; Name: "{commoncf64}\VST3\{#MyVst3}"

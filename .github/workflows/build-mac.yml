@@ -36,10 +36,10 @@ jobs:
       - name: Mac installer
         run: |
           version=$(sed -nE 's/^project\(uFEQ VERSION ([0-9.]+).*/\1/p' CMakeLists.txt)
-          bash installer/mac/make-pkg.sh build/uFEQ_artefacts/Release uFEQ "The Scalpel" "$version"   # uFEQ is in the package IDs, which stay
-          mv dist/uFEQ-Mac.pkg dist/TheScalpel-Mac.pkg
+          bash installer/mac/make-pkg.sh build/uFEQ_artefacts/Release uFEQ "LevelTheField" "$version"   # uFEQ is in the package IDs, which stay
+          mv dist/uFEQ-Mac.pkg dist/LevelTheField-Mac.pkg
 
       - uses: actions/upload-artifact@v6
         with:
-          name: TheScalpel-Mac
-          path: dist/TheScalpel-Mac.pkg
+          name: LevelTheField-Mac
+          path: dist/LevelTheField-Mac.pkg
